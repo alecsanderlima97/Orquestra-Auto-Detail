@@ -229,6 +229,7 @@ export async function loadUserMembership(userId) {
     planId: tenant.planId || membership.planId || "medium",
     subscriptionStatus: billing.effectiveStatus || tenant.subscriptionStatus || membership.subscriptionStatus || "trial",
     nextBillingDate: tenant.nextBillingDate || "",
+    billingCheckoutUrl: tenant.billingCheckoutUrl || "",
     externalCustomerId: tenant.externalId || tenant.externalCustomerId || `orquestra_auto_detail_${tenantId}`
   };
 }
@@ -307,7 +308,18 @@ export async function listPlatformTenants() {
   const tenants = await Promise.all(snapshot.docs.map(async (item) => {
     const tenant = { id: item.id, ...item.data() };
     const usersSnapshot = await getDocs(collection(db, `${tenantPath(item.id)}/users`)).catch(() => ({ docs: [] }));
-    const aiUsage = await getTenantAiUsage(item.id, tenant.planId);
+    // O resumo de créditos é complementar ao cadastro comercial. Se a
+    // callable estiver indisponível, não podemos esconder o cliente inteiro.
+    const aiUsage = await getTenantAiUsage(item.id, tenant.planId).catch(() => ({
+      balance: 0,
+      bonus: 0,
+      included: PLANS[tenant.planId]?.limits?.aiCredits || 0,
+      used: 0,
+      limit: PLANS[tenant.planId]?.limits?.aiCredits || 0,
+      remaining: 0,
+      monthKey: currentMonthKey(),
+      status: "indisponivel"
+    }));
     const appSnapshot = await getTenantAppSnapshot(item.id);
     const paymentsSnapshot = await getDocs(collection(db, `${tenantPath(item.id)}/payments`)).catch(() => ({ docs: [] }));
     const aiCredits = await getTenantAiCredits(item.id).catch(() => ({ balance: 0, bonus: 0, included: PLANS[tenant.planId]?.limits?.aiCredits || 0, used: 0 }));
@@ -413,6 +425,15 @@ export function buildAiCreditsPurchaseUrl({ packageId, credits, externalCustomer
   url.searchParams.set("credits", String(validPackage.credits));
   url.searchParams.set("externalCustomerId", String(externalCustomerId || ""));
   url.searchParams.set("returnUrl", returnUrl || `${window.location.origin}/planos`);
+  return url.toString();
+}
+
+export function buildSubscriptionPaymentUrl({ externalCustomerId, returnUrl } = {}) {
+  const baseUrl = import.meta.env.VITE_ORQUESTRA_PORTAL_PAYMENTS_URL || "https://portal.orquestracs.com/pagamentos";
+  const url = new URL(baseUrl);
+  url.searchParams.set("system", "orquestra_auto_detail");
+  if (externalCustomerId) url.searchParams.set("externalCustomerId", String(externalCustomerId));
+  if (returnUrl) url.searchParams.set("returnUrl", String(returnUrl));
   return url.toString();
 }
 

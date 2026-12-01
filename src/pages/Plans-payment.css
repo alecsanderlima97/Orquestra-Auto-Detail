@@ -1,0 +1,44 @@
+.subscription-payment-card {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.subscription-payment-card h2 {
+  margin: 6px 0 0;
+  font-size: 22px;
+}
+
+.subscription-payment-card p:not(.plans-eyebrow) {
+  margin: 6px 0 0;
+  color: #aaa;
+  line-height: 1.5;
+}
+
+.subscription-payment-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--primary-color);
+  border-radius: 10px;
+  background: var(--primary-color);
+  color: #111827;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .18s ease, filter .18s ease;
+}
+
+.subscription-payment-button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.subscription-payment-button:active {
+  transform: translateY(0);
+}

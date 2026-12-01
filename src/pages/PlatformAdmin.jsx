@@ -5,7 +5,10 @@ import "./PlatformAdmin.css";
 
 const DEFAULT_COLUMNS = ["client", "plan", "status", "startDate", "dueDate", "situation", "lastAccess", "online", "credits", "actions"];
 const LABELS = { client: "Cliente", plan: "Plano", status: "Status", startDate: "Inscrição", dueDate: "Vencimento", situation: "Situação calculada", lastAccess: "Último acesso", online: "Online", credits: "Créditos IA", actions: "Ação" };
-const PORTAL_ADMIN_URL = import.meta.env.VITE_ORQUESTRA_PORTAL_ADMIN_URL || "https://hub.orquestracs.com/#/admin-orquestra";
+// O acesso administrativo deve sempre abrir a Central Admin do Portal.
+// Não usamos a variável VITE aqui porque uma configuração antiga apontando
+// para o Hub fazia o botão abrir o produto errado.
+const PORTAL_ADMIN_URL = "https://portal.orquestracs.com/central-admin";
 const emptyCustomer = { name: "", responsibleName: "", accessEmail: "", phone: "", documentType: "CNPJ", documentNumber: "", legalName: "", tradeName: "", postalCode: "", addressStreet: "", addressNumber: "", addressComplement: "", addressDistrict: "", addressCity: "", addressState: "", googleMapsUrl: "", planId: "medium", monthlyAmount: 120, billingDay: 15, toleranceDays: 5, startDate: new Date().toISOString().slice(0, 10), nextBillingDate: "", paymentMethod: "PIX", subscriptionStatus: "trial", internalNotes: "", adminUserLimit: 3, collaboratorLimit: 3, aiCreditLimit: 15, dataVersion: 1 };
 const limits = (id) => ({ users: (PLANS[id] || PLANS.medium).limits.users || 1, credits: (PLANS[id] || PLANS.medium).limits.aiCredits || 0 });
 const dateOnly = (value) => { if (!value) return "Sem registro"; const d = value?.toDate ? value.toDate() : new Date(`${String(value).slice(0, 10)}T12:00:00`); return Number.isNaN(d.getTime()) ? "Sem registro" : d.toLocaleDateString("pt-BR"); };

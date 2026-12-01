@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Bot, CalendarClock, Car, CheckCircle, CreditCard, Crown, FileText, Loader2, Lock, Sparkles, Users } from 'lucide-react';
+import { AlertTriangle, Bot, CalendarClock, Car, CheckCircle, CreditCard, Crown, ExternalLink, FileText, Loader2, Lock, Sparkles, Users } from 'lucide-react';
 import { useData } from '../context/DataContext';
-import { AI_CREDIT_PACKAGES, PLANS, buildAiCreditsPurchaseUrl, getSubscriptionAccess, getTenantAiCredits } from '../services/commercialService';
+import { AI_CREDIT_PACKAGES, PLANS, buildAiCreditsPurchaseUrl, buildSubscriptionPaymentUrl, getSubscriptionAccess, getTenantAiCredits } from '../services/commercialService';
 import './Plans.css';
+import './Plans-payment.css';
 
 const cardStyle = {
   background: 'rgba(255,255,255,0.03)',
@@ -67,6 +68,21 @@ const Plans = () => {
   const [wallet, setWallet] = useState({ balance: 0, bonus: 0, included: access.plan.limits.aiCredits || 0, used: 0 });
   const [loadingCredits, setLoadingCredits] = useState(true);
   const [purchaseError, setPurchaseError] = useState("");
+  const billingCheckoutUrl = currentUser?.billingCheckoutUrl || "";
+
+  const openSubscriptionPayment = () => {
+    setPurchaseError("");
+    try {
+      const externalCustomerId = currentUser?.externalCustomerId || currentUser?.externalId || currentUser?.tenantId;
+      const url = billingCheckoutUrl || buildSubscriptionPaymentUrl({
+        externalCustomerId,
+        returnUrl: window.location.href
+      });
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      setPurchaseError(error.message || "Não foi possível abrir a área de pagamento.");
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -100,6 +116,18 @@ const Plans = () => {
       <div><p className="plans-eyebrow">Plano atual</p><h2>{access.plan.label}</h2><p>{currentUser?.companyName || "Empresa"} · {access.plan.monthlyPrice}/mês</p></div>
       <div className="plans-status-wrap"><span className={`plans-status ${access.blocked ? "is-blocked" : "is-active"}`}>{access.blocked ? <Lock size={16} /> : <CheckCircle size={16} />}{access.status}</span>{currentUser?.nextBillingDate ? <p>Próxima cobrança: {currentUser.nextBillingDate}</p> : null}</div>
       {access.warning ? <div className="plans-warning"><AlertTriangle size={18} /> Pagamento vencido há {access.pastDueDays} dia(s). O bloqueio automático ocorre após 5 dias corridos.</div> : null}
+    </section>
+    <section className="card subscription-payment-card">
+      <div>
+        <p className="plans-eyebrow">Mensalidade</p>
+        <h2>Regularize sua assinatura</h2>
+        <p>Abra a cobrança segura do Asaas para pagar a mensalidade do Orquestra Auto Detail.</p>
+      </div>
+      <button type="button" className="subscription-payment-button" onClick={openSubscriptionPayment}>
+        <CreditCard size={17} />
+        Pagar mensalidade
+        <ExternalLink size={14} />
+      </button>
     </section>
     <section className="card ai-wallet-section">
       <header><span className="ai-wallet-icon"><Bot size={19} /></span><div><h2>IA Financeira Orquestra</h2><p>Créditos mensais para análises, resumos e apoio às decisões de caixa.</p></div><span className="ai-plan-tag"><Sparkles size={13} /> {access.plan.label}</span></header>

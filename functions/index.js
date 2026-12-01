@@ -590,6 +590,7 @@ exports.receivePortalCommand = functions
         const startDate = String(contract.startDate || '').trim();
         const nextBillingDate = String(contract.renewalDate || contract.nextDueDate || '').trim();
         const paymentMethod = String(contract.paymentMethod || '').trim();
+        const billingCheckoutUrl = String(contract.billingCheckoutUrl || '').trim();
         const subscriptionStatus = String(contract.subscriptionStatus || '').trim();
         const internalNotes = String(contract.notes || '').trim();
         if (monthlyAmount !== null && (!Number.isFinite(monthlyAmount) || monthlyAmount < 0)) return res.status(400).json({ error: 'Mensalidade inválida.' });
@@ -604,6 +605,15 @@ exports.receivePortalCommand = functions
         if (startDate) updates.startDate = startDate.slice(0, 10);
         if (nextBillingDate) updates.nextBillingDate = nextBillingDate.slice(0, 10);
         if (paymentMethod) updates.paymentMethod = paymentMethod.slice(0, 80);
+        if (billingCheckoutUrl) {
+            try {
+                const parsed = new URL(billingCheckoutUrl);
+                if (parsed.protocol !== 'https:') return res.status(400).json({ error: 'Link de pagamento inválido.' });
+                updates.billingCheckoutUrl = parsed.toString().slice(0, 1000);
+            } catch {
+                return res.status(400).json({ error: 'Link de pagamento inválido.' });
+            }
+        }
         if (internalNotes) updates.internalNotes = internalNotes.slice(0, 1000);
 
         try {
