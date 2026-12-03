@@ -16,3 +16,8 @@ test('link: emojis e quebras de linha chegam intactos ao WhatsApp', () => {
   assert.equal(url.searchParams.get('text'), text);
   assert.ok(!url.search.includes('+'), 'espaços devem ir como %20');
 });
+
+test('assinatura: usa o nome definido no perfil quando existir', async () => {
+  const { businessName } = await import('./whatsapp.js');
+  assert.equal(businessName({ nomeEmpresa: '  Alisson Estética Automotiva ' }), 'Alisson Estética Automotiva');
+});

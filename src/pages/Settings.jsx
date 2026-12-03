@@ -141,6 +141,10 @@ const Settings = () => {
             </div>
 
             <div style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ gridColumn: '1 / -1' }}>
+                <label htmlFor="nomeEmpresa" style={{ display: 'block', fontSize: '11px', color: '#888', marginBottom: '6px', textTransform: 'uppercase' }}>Nome da empresa (assina as mensagens de WhatsApp)</label>
+                <input id="nomeEmpresa" type="text" name="nomeEmpresa" value={userProfile.nomeEmpresa || ''} onChange={handleProfileChange} placeholder={currentUser?.companyName || 'Ex.: Alisson Estética Automotiva'} maxLength={80} style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px', color: 'white' }} />
+              </div>
               <div>
                 <label style={{ display: 'block', fontSize: '11px', color: '#888', marginBottom: '6px', textTransform: 'uppercase' }}>Nome</label>
                 <input type="text" name="nome" value={userProfile.nome} onChange={handleProfileChange} style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px', color: 'white' }} />

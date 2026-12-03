@@ -38,9 +38,9 @@ const AutomationReminders = () => {
     
     let mensagem = '';
     if (tipo === 'lembrete24h') {
-      mensagem = `Olá, ${agendamento.cliente}! ${saudacao}. 🚗\n\nAqui é da *${businessName()}*. Estou passando para confirmar seu agendamento de *${agendamento.servico}* para amanhã, dia *${agendamento.dataStr}* às *${agendamento.horario}*.\n\nPodemos confirmar?`;
+      mensagem = `Olá, ${agendamento.cliente}! ${saudacao}. 🚗\n\nAqui é da *${businessName(userProfile)}*. Estou passando para confirmar seu agendamento de *${agendamento.servico}* para amanhã, dia *${agendamento.dataStr}* às *${agendamento.horario}*.\n\nPodemos confirmar?`;
     } else {
-      mensagem = `Olá, ${agendamento.cliente}! ${saudacao}. 🚗\n\nSeu agendamento de *${agendamento.servico}* na *${businessName()}* é daqui a pouco, às *${agendamento.horario}*. Já estamos preparando tudo para receber seu veículo!\n\nAté breve!`;
+      mensagem = `Olá, ${agendamento.cliente}! ${saudacao}. 🚗\n\nSeu agendamento de *${agendamento.servico}* na *${businessName(userProfile)}* é daqui a pouco, às *${agendamento.horario}*. Já estamos preparando tudo para receber seu veículo!\n\nAté breve!`;
     }
 
     window.open(whatsappUrl(tel, mensagem), '_blank');

@@ -18,8 +18,13 @@ export function whatsappUrl(phone, text = '') {
   return `https://api.whatsapp.com/send?${params.toString().replace(/\+/g, '%20')}`;
 }
 
-/** Nome da estética que contratou o sistema, para assinar as mensagens aos clientes dela. */
-export function businessName() {
+/**
+ * Nome da estética que contratou o sistema, para assinar as mensagens aos clientes dela.
+ * Prioridade: nome definido em Configurações (perfil) > nome da empresa no cadastro.
+ */
+export function businessName(profile) {
+  const fromProfile = String(profile?.nomeEmpresa || '').trim();
+  if (fromProfile) return fromProfile;
   try {
     const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
     const name = String(user?.companyName || '').trim();
