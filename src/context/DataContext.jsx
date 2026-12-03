@@ -18,8 +18,6 @@ export const DataProvider = ({ children, currentUser }) => {
   const cloudDataRef = useMemo(() => (currentUser?.tenantId && firebaseReady && db ? doc(db, `tenants/${currentUser.tenantId}/appData/main`) : null), [currentUser?.tenantId]);
   const cloudLoadedRef = useRef(false);
   const retryTimerRef = useRef(null);
-  // Estado do envio para a nuvem: local | loading | saving | saved | error
-  const [cloudStatus, setCloudStatus] = useState({ state: 'loading', savedAt: null, error: '' });
   const saveTimerRef = useRef(null);
 
   const storageKeys = (key) => [
@@ -352,7 +350,6 @@ export const DataProvider = ({ children, currentUser }) => {
     cloudLoadedRef.current = false;
     if (!cloudDataRef) {
       cloudLoadedRef.current = true;
-      setCloudStatus({ state: 'local', savedAt: null, error: '' });
       return undefined;
     }
 
@@ -360,6 +357,16 @@ export const DataProvider = ({ children, currentUser }) => {
     getDoc(cloudDataRef)
       .then((snapshot) => {
         if (!alive) return;
+
+        // Alteracoes feitas aqui que ainda nao chegaram a nuvem: o aparelho tem a versao mais nova.
+        // Nesse caso nao sobrescrevemos com a nuvem; enviamos o que esta no aparelho.
+        const hasPendingLocal = localStorage.getItem(scopedKey('pendingSync')) === '1';
+
+        if (snapshot.exists() && hasPendingLocal) {
+          cloudLoadedRef.current = true;
+          saveToCloud();
+          return;
+        }
 
         if (snapshot.exists()) {
           const cloud = snapshot.data();
@@ -376,11 +383,9 @@ export const DataProvider = ({ children, currentUser }) => {
         }
 
         cloudLoadedRef.current = true;
-        setCloudStatus({ state: 'saved', savedAt: new Date(), error: '' });
       })
-      .catch((error) => {
+      .catch(() => {
         cloudLoadedRef.current = true;
-        setCloudStatus({ state: 'error', savedAt: null, error: cloudErrorCode(error) });
       });
 
     return () => {
@@ -401,71 +406,44 @@ export const DataProvider = ({ children, currentUser }) => {
     localStorage.setItem(scopedKey('auditLogs'), JSON.stringify(auditLogs));
 
     if (!cloudDataRef || !cloudLoadedRef.current) return;
+    localStorage.setItem(scopedKey('pendingSync'), '1');
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(() => {
-      saveToCloud().catch(() => undefined);
-    }, 700);
+    saveTimerRef.current = setTimeout(saveToCloud, 700);
   }, [servicos, clientes, agendamentos, estoque, financeiro, privacidade, userProfile, auditLogs, cloudDataRef]);
 
-  // Tamanho aproximado do documento (limite do Firestore: 1 MiB por documento).
-  const CLOUD_MAX_BYTES = 1000 * 1024;
-  const payloadBytes = (data) => new Blob([JSON.stringify(data)]).size;
-
-  function cloudErrorCode(error) {
-    const code = String(error?.code || '');
-    if (code.includes('permission-denied')) return 'permission';
-    if (code.includes('unavailable') || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 'offline';
-    if (code.includes('invalid-argument') || code.includes('resource-exhausted')) return 'too-large';
-    return 'unknown';
-  }
-
-  /** Envia tudo para a nuvem. Em caso de falha, tenta de novo em 30s e informa o motivo. */
-  async function saveToCloud() {
-    if (!cloudDataRef) return { ok: false, error: 'local' };
+  // Envio automatico para a nuvem. Com o cache persistente do Firestore, um envio feito sem internet
+  // fica na fila do navegador e sobe sozinho quando a conexao volta, mesmo depois de fechar a aba.
+  // Se o envio falhar, tenta de novo em 30s. A marca 'pendingSync' so sai quando a nuvem confirma.
+  function saveToCloud() {
+    if (!cloudDataRef || !cloudLoadedRef.current) return;
     if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
-    const data = buildCloudData();
-    const bytes = payloadBytes(data);
-    if (bytes > CLOUD_MAX_BYTES) {
-      setCloudStatus((prev) => ({ ...prev, state: 'error', error: 'too-large', bytes }));
-      return { ok: false, error: 'too-large', bytes };
-    }
-    setCloudStatus((prev) => ({ ...prev, state: 'saving', error: '' }));
-    try {
-      await setDoc(cloudDataRef, { ...data, updatedAt: serverTimestamp() }, { merge: true });
-      setCloudStatus({ state: 'saved', savedAt: new Date(), error: '', bytes });
-      return { ok: true, bytes };
-    } catch (error) {
-      const code = cloudErrorCode(error);
-      setCloudStatus((prev) => ({ ...prev, state: 'error', error: code, bytes }));
-      retryTimerRef.current = setTimeout(() => { saveToCloud().catch(() => undefined); }, 30000);
-      return { ok: false, error: code, bytes };
-    }
+    setDoc(cloudDataRef, { ...buildCloudData(), updatedAt: serverTimestamp() }, { merge: true })
+      .then(() => localStorage.removeItem(scopedKey('pendingSync')))
+      .catch((error) => {
+        console.error('[nuvem] Falha ao salvar, nova tentativa em 30s:', error?.code || error?.message || error);
+        retryTimerRef.current = setTimeout(saveToCloud, 30000);
+      });
   }
 
-  /** Envio manual: salva e confere, lendo de volta da nuvem, se os registros chegaram. */
-  async function syncNow() {
-    if (!cloudDataRef) return { ok: false, error: 'local' };
-    if (!cloudLoadedRef.current) return { ok: false, error: 'loading' };
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    const result = await saveToCloud();
-    if (!result.ok) return result;
-    try {
-      const snapshot = await getDoc(cloudDataRef);
-      const cloud = snapshot.data() || {};
-      const counts = {
-        clientes: (cloud.clientes || []).length,
-        agendamentos: (cloud.agendamentos || []).length,
-        financeiro: (cloud.financeiro || []).length,
-        estoque: (cloud.estoque || []).length,
-        servicos: (cloud.servicos || []).length
-      };
-      const matches = counts.clientes === clientes.length && counts.agendamentos === agendamentos.length
-        && counts.financeiro === financeiro.length && counts.estoque === estoque.length && counts.servicos === servicos.length;
-      return { ok: matches, verified: matches, counts, error: matches ? '' : 'mismatch' };
-    } catch (error) {
-      return { ok: false, error: cloudErrorCode(error) };
-    }
-  }
+  // Envia na hora ao sair da tela, ao minimizar o app ou quando a internet volta.
+  useEffect(() => {
+    if (!cloudDataRef) return undefined;
+    const flush = () => {
+      if (localStorage.getItem(scopedKey('pendingSync')) !== '1') return;
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      saveToCloud();
+    };
+    const onVisibility = () => { if (document.visibilityState === 'hidden') flush(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('online', flush);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('online', flush);
+      window.removeEventListener('pagehide', flush);
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    };
+  });
 
   const addCliente = (cliente) => {
     const id = Date.now();
@@ -625,7 +603,6 @@ export const DataProvider = ({ children, currentUser }) => {
   };
   return (
     <DataContext.Provider value={{
-      cloudStatus, syncNow,
       clientes: visibleClientes, addCliente, updateCliente, deleteCliente,
       agendamentos: visibleAgendamentos, addAgendamento, updateAgendamento, updateAgendamentoStatus, deleteAgendamento,
       servicos: visibleServicos, addServico, updateServico, deleteServico,

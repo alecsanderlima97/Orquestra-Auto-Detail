@@ -4,7 +4,6 @@ import { useWeather } from '../context/WeatherContext';
 import { useData } from '../context/DataContext';
 import { NavLink, useNavigate } from 'react-router-dom';
 import MusicPlayer from './MusicPlayer';
-import CloudSyncBadge from './CloudSyncBadge';
 import { logoutCommercialUser } from '../services/commercialService';
 
 const Header = () => {
@@ -86,8 +85,6 @@ const Header = () => {
       }}>
         ESTÉTICA AUTOMOTIVA
       </div>
-
-      <CloudSyncBadge />
 
       <div className="header-user-group" onClick={() => setMenuOpen(!menuOpen)}>
         <div className="header-user-text">
