@@ -5,6 +5,7 @@ import AgendamentoFormModal from '../components/AgendamentoFormModal';
 import ImpressaoOSModal from '../components/ImpressaoOSModal';
 import { getSubscriptionAccess } from '../services/commercialService';
 import { startMinutes, lengthMinutes } from '../lib/agenda';
+import { businessName, whatsappUrl } from '../lib/whatsapp';
 
 const getMonthKeyFromDateStr = (dateStr) => {
   if (!dateStr) return '';
@@ -201,8 +202,8 @@ const Agendamentos = () => {
   const abrirWhatsAppLembrete = (agendamento) => {
     const valorSinal = (agendamento.valor * 0.3).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
     const pixLine = userProfile?.pix ? `\n\nChave PIX: ${userProfile.pix}` : '';
-    const msg = `Ol� ${agendamento.cliente}! ??\n\nPassando para confirmar seu agendamento na nossa Est�tica Automotiva �s ${agendamento.horario} do dia ${agendamento.dataStr}.\n\nVe�culo: ${agendamento.veiculo || 'Seu Ve�culo'}\n\nPara garantir sua vaga no p�tio, solicitamos o pagamento do sinal de 30% (R$ ${valorSinal}).${pixLine}\n\nPode enviar o comprovante por aqui? Aguardamos voc�! ?`;
-    window.open(`https://wa.me/${agendamento.telefone.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+    const msg = `Olá, ${agendamento.cliente}! 🚗\n\nPassando para confirmar seu agendamento na *${businessName(userProfile)}* às ${agendamento.horario} do dia ${agendamento.dataStr}.\n\nVeículo: ${agendamento.veiculo || 'Seu veículo'}\n\nPara garantir sua vaga no pátio, solicitamos o pagamento do sinal de 30% (R$ ${valorSinal}).${pixLine}\n\nPode enviar o comprovante por aqui? Aguardamos você! ✨`;
+    window.open(whatsappUrl(agendamento.telefone, msg), '_blank');
   };
 
   const navegarDias = (sentido) => {

@@ -19,9 +19,10 @@ import {
 import { useNavigate } from 'react-router-dom';
 import CalendarComponent from '../components/Calendar';
 import AutomationReminders from '../components/AutomationReminders';
+import { businessName, whatsappUrl } from '../lib/whatsapp';
 
 const Dashboard = () => {
-  const { agendamentos, estoque, financeiro, clientes, privacidade, setPrivacidade } = useData();
+  const { agendamentos, estoque, financeiro, clientes, privacidade, setPrivacidade, userProfile } = useData();
   const navigate = useNavigate();
   const hoje = new Date().toLocaleDateString('pt-BR');
   const dHoje = new Date();
@@ -224,8 +225,8 @@ const Dashboard = () => {
                       <button 
                         onClick={() => {
                           const tel = c.telefone?.replace(/\D/g, '');
-                          const msg = `Parabéns, *${c.nome}*! 🎂🎉\n*FELIZ ANIVERSÁRIO!* 🥳🎊\n\nMuita saúde, paz, harmonia, sucesso e incontáveis realizações!!! Esperamos que no próximo ano, possamos mais uma vez celebrar muitas conquistas.\n\n— *Orquestra Auto Detail* 🚗✨`;
-                          window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, '_blank');
+                          const msg = `Parabéns, *${c.nome}*! 🎂🎉\n*FELIZ ANIVERSÁRIO!* 🥳🎊\n\nMuita saúde, paz, harmonia, sucesso e incontáveis realizações!!! Esperamos que no próximo ano, possamos mais uma vez celebrar muitas conquistas.\n\n— *${businessName(userProfile)}* 🚗✨`;
+                          window.open(whatsappUrl(tel, msg), '_blank');
                         }}
                         style={{ background: 'none', border: 'none', color: '#25D366', cursor: 'pointer' }}
                         title="Enviar Parabéns"

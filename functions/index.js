@@ -93,7 +93,7 @@ async function loadAutomationTenants() {
         if (!isTenantActiveForAutomation(tenant)) continue;
         const appSnap = await tenantDoc.ref.collection('appData').doc('main').get();
         if (!appSnap.exists) continue;
-        tenants.push({ id: tenantDoc.id, ref: tenantDoc.ref, data: appSnap.data() || {} });
+        tenants.push({ id: tenantDoc.id, ref: tenantDoc.ref, name: String(tenant.name || tenant.companyName || '').trim(), data: appSnap.data() || {} });
     }
     return tenants;
 }
@@ -170,7 +170,7 @@ exports.scheduledBirthdayWishes = functions
             const targets = selectBirthdayTargets(tenant.data.clientes, mmdd, year, sent);
 
             for (const cliente of targets) {
-                const msg = `Parabéns, *${cliente.nome}*! 🎂🎉\n*FELIZ ANIVERSÁRIO!* 🥳🎊\n\nMuita saúde, paz, harmonia, sucesso e incontáveis realizações!!! Esperamos que no próximo ano, possamos mais uma vez celebrar muitas conquistas.\n\n— *Orquestra Auto Detail* 🚗✨`;
+                const msg = `Parabéns, *${cliente.nome}*! 🎂🎉\n*FELIZ ANIVERSÁRIO!* 🥳🎊\n\nMuita saúde, paz, harmonia, sucesso e incontáveis realizações!!! Esperamos que no próximo ano, possamos mais uma vez celebrar muitas conquistas.\n\n— *${tenant.name || 'Estética Automotiva'}* 🚗✨`;
                 const ok = await sendWhatsApp(cliente.telefone, msg);
                 if (ok) {
                     await logSent(tenant.ref, 'birthday', `${cliente.id}-${year}`, String(year));

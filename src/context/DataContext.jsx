@@ -218,7 +218,7 @@ export const DataProvider = ({ children, currentUser }) => {
   const [userProfile, setUserProfile] = useState(() => {
     const defaultProfile = {
       nome: currentUser?.name || currentUser?.companyName || 'Novo Cliente',
-      cargo: currentUser?.role || 'Propriet·rio',
+      cargo: currentUser?.role || 'Propriet√°rio',
       cpf: '',
       nascimento: '',
       endereco: '',

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useData } from '../context/DataContext';
 import { MessageCircle, Bell, CheckCircle2 } from 'lucide-react';
+import { businessName, whatsappUrl } from '../lib/whatsapp';
 
 const AutomationReminders = () => {
   const { agendamentos, updateLembreteStatus, userProfile } = useData();
@@ -37,12 +38,12 @@ const AutomationReminders = () => {
     
     let mensagem = '';
     if (tipo === 'lembrete24h') {
-      mensagem = `Olá, ${agendamento.cliente}! ${saudacao}. 🚗%0A%0AEstou passando para confirmar seu agendamento de *${agendamento.servico}* para amanhã, dia *${agendamento.dataStr}* às *${agendamento.horario}*.%0A%0APodemos confirmar?`;
+      mensagem = `Olá, ${agendamento.cliente}! ${saudacao}. 🚗\n\nAqui é da *${businessName(userProfile)}*. Estou passando para confirmar seu agendamento de *${agendamento.servico}* para amanhã, dia *${agendamento.dataStr}* às *${agendamento.horario}*.\n\nPodemos confirmar?`;
     } else {
-      mensagem = `Olá, ${agendamento.cliente}! ${saudacao}. 🚗%0A%0ASeu agendamento de *${agendamento.servico}* é daqui a pouco, às *${agendamento.horario}*. Já estamos preparando tudo para receber seu veículo!%0A%0AAté breve!`;
+      mensagem = `Olá, ${agendamento.cliente}! ${saudacao}. 🚗\n\nSeu agendamento de *${agendamento.servico}* na *${businessName(userProfile)}* é daqui a pouco, às *${agendamento.horario}*. Já estamos preparando tudo para receber seu veículo!\n\nAté breve!`;
     }
 
-    window.open(`https://wa.me/${tel}?text=${mensagem}`, '_blank');
+    window.open(whatsappUrl(tel, mensagem), '_blank');
     updateLembreteStatus(agendamento.id, tipo);
   };
 
