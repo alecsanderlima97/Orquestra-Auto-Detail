@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 import { getAnalytics, isSupported } from "firebase/analytics";
 import { getFunctions } from "firebase/functions";
@@ -27,7 +27,20 @@ export const firebaseReady = Boolean(firebaseConfig.apiKey && firebaseConfig.pro
 
 const app = firebaseReady ? initializeApp(firebaseConfig) : null;
 
-export const db = app ? getFirestore(app) : null;
+// Cache persistente: gravações feitas sem internet ficam salvas no navegador e sobem sozinhas
+// para a nuvem quando a conexão volta, inclusive depois de fechar e abrir o app.
+function createDb(firebaseApp) {
+  try {
+    return initializeFirestore(firebaseApp, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
+  } catch {
+    // Navegador sem IndexedDB (ex.: aba anônima restrita): usa o modo padrão.
+    return getFirestore(firebaseApp);
+  }
+}
+
+export const db = app ? createDb(app) : null;
 export const auth = app ? getAuth(app) : null;
 export const functions = app ? getFunctions(app) : null;
 

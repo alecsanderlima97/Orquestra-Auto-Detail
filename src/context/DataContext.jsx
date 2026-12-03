@@ -17,6 +17,7 @@ export const DataProvider = ({ children, currentUser }) => {
   const scopedKey = (key) => `estetica:${tenantId}:${key}`;
   const cloudDataRef = useMemo(() => (currentUser?.tenantId && firebaseReady && db ? doc(db, `tenants/${currentUser.tenantId}/appData/main`) : null), [currentUser?.tenantId]);
   const cloudLoadedRef = useRef(false);
+  const retryTimerRef = useRef(null);
   const saveTimerRef = useRef(null);
 
   const storageKeys = (key) => [
@@ -357,6 +358,16 @@ export const DataProvider = ({ children, currentUser }) => {
       .then((snapshot) => {
         if (!alive) return;
 
+        // Alteracoes feitas aqui que ainda nao chegaram a nuvem: o aparelho tem a versao mais nova.
+        // Nesse caso nao sobrescrevemos com a nuvem; enviamos o que esta no aparelho.
+        const hasPendingLocal = localStorage.getItem(scopedKey('pendingSync')) === '1';
+
+        if (snapshot.exists() && hasPendingLocal) {
+          cloudLoadedRef.current = true;
+          saveToCloud();
+          return;
+        }
+
         if (snapshot.exists()) {
           const cloud = snapshot.data();
           if (Array.isArray(cloud.servicos)) setServicos(cloud.servicos);
@@ -395,11 +406,44 @@ export const DataProvider = ({ children, currentUser }) => {
     localStorage.setItem(scopedKey('auditLogs'), JSON.stringify(auditLogs));
 
     if (!cloudDataRef || !cloudLoadedRef.current) return;
+    localStorage.setItem(scopedKey('pendingSync'), '1');
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(() => {
-      setDoc(cloudDataRef, { ...buildCloudData(), updatedAt: serverTimestamp() }, { merge: true }).catch(() => undefined);
-    }, 700);
+    saveTimerRef.current = setTimeout(saveToCloud, 700);
   }, [servicos, clientes, agendamentos, estoque, financeiro, privacidade, userProfile, auditLogs, cloudDataRef]);
+
+  // Envio automatico para a nuvem. Com o cache persistente do Firestore, um envio feito sem internet
+  // fica na fila do navegador e sobe sozinho quando a conexao volta, mesmo depois de fechar a aba.
+  // Se o envio falhar, tenta de novo em 30s. A marca 'pendingSync' so sai quando a nuvem confirma.
+  function saveToCloud() {
+    if (!cloudDataRef || !cloudLoadedRef.current) return;
+    if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    setDoc(cloudDataRef, { ...buildCloudData(), updatedAt: serverTimestamp() }, { merge: true })
+      .then(() => localStorage.removeItem(scopedKey('pendingSync')))
+      .catch((error) => {
+        console.error('[nuvem] Falha ao salvar, nova tentativa em 30s:', error?.code || error?.message || error);
+        retryTimerRef.current = setTimeout(saveToCloud, 30000);
+      });
+  }
+
+  // Envia na hora ao sair da tela, ao minimizar o app ou quando a internet volta.
+  useEffect(() => {
+    if (!cloudDataRef) return undefined;
+    const flush = () => {
+      if (localStorage.getItem(scopedKey('pendingSync')) !== '1') return;
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      saveToCloud();
+    };
+    const onVisibility = () => { if (document.visibilityState === 'hidden') flush(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('online', flush);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('online', flush);
+      window.removeEventListener('pagehide', flush);
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    };
+  });
 
   const addCliente = (cliente) => {
     const id = Date.now();
