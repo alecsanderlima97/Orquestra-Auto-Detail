@@ -1520,3 +1520,63 @@ body {
   .booking-item-actions { width: 100%; }
   .booking-item-actions button { flex: 1; justify-content: center; }
 }
+
+/* ---- Abas inferiores no celular ---- */
+.bottom-nav { display: none; }
+
+@media (max-width: 768px) {
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1900;
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--sidebar-bg, #12160e);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 44px;
+    padding: 6px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--text-dark);
+    opacity: 0.7;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bottom-nav-item.active { color: var(--text-light); opacity: 1; }
+  .bottom-nav-item.active svg { color: var(--primary-color); filter: brightness(1.6); }
+  .bottom-nav-item:focus-visible { outline: 3px solid var(--primary-color); outline-offset: -3px; }
+
+  /* O botão "Mais" substitui o menu hambúrguer do topo. */
+  .mobile-menu-btn { display: none !important; }
+  .main-header { padding-left: 16px !important; }
+
+  /* Espaço para o conteúdo e botões flutuantes não ficarem atrás das abas. */
+  .content-wrapper { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .ai-floating-btn { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+  .guide-assistant, .guide-assistant-mini { bottom: calc(148px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* Cabeçalho das páginas no celular: título em cima e botões quebrando linha, sem passar da largura da tela. */
+@media (max-width: 768px) {
+  .page-header { flex-direction: column; align-items: stretch; gap: 16px; }
+  .page-header > div { flex-wrap: wrap; min-width: 0; }
+  .page-title { font-size: 28px; line-height: 1.15; }
+}
