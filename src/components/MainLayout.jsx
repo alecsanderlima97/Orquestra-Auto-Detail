@@ -5,6 +5,7 @@ import Header from './Header';
 import Calculator from './Calculator';
 import Footer from './Footer';
 import GuideAssistant from './GuideAssistant';
+import BottomNav from './BottomNav';
 import AiAssistant from '../pages/AiAssistant';
 import { AlertTriangle, Bot, X } from 'lucide-react';
 import { getSubscriptionAccess } from '../services/commercialService';
@@ -56,6 +57,8 @@ const MainLayout = () => {
         </main>
         <Footer />
       </div>
+
+      <BottomNav onOpenMenu={toggleSidebar} menuOpen={isSidebarOpen} />
 
       {showCalculator && (
         <div style={{
