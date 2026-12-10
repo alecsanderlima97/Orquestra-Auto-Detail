@@ -1629,3 +1629,9 @@ body {
   .orc-itens li { grid-template-columns: 1fr 56px 96px 40px; }
   .orc-actions > * { flex: 1; }
 }
+
+/* Ações da lista de clientes: alinhadas, com área de toque e sem se sobrepor. */
+.cliente-acoes { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.cliente-acoes > button { display: inline-grid; place-items: center; min-width: 36px; min-height: 36px; border-radius: 8px; }
+.cliente-acoes > button:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+@media (max-width: 768px) { .cliente-acoes { display: grid; grid-template-columns: repeat(3, 36px); justify-content: end; gap: 4px; } }
