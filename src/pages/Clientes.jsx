@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Search, Plus, Edit2, Trash2, History, MessageCircle, AlertTriangle } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, History, MessageCircle, AlertTriangle, FileText } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import ClienteFormModal from '../components/ClienteFormModal';
 import ClienteHistoricoModal from '../components/ClienteHistoricoModal';
+import OrcamentoModal from '../components/OrcamentoModal';
 import { getSubscriptionAccess } from '../services/commercialService';
 
 const countClientVehicles = (items) => items.reduce((total, cliente) => {
@@ -22,6 +23,7 @@ const Clientes = () => {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [clienteEditando, setClienteEditando] = useState(null);
   const [clienteParaHistorico, setClienteParaHistorico] = useState(null);
+  const [clienteParaOrcamento, setClienteParaOrcamento] = useState(null);
 
   const clientesFiltrados = clientes.filter(c => 
     c.nome.toLowerCase().includes(busca.toLowerCase()) || 
@@ -143,6 +145,9 @@ const Clientes = () => {
                     >
                       <MessageCircle size={18} />
                     </button>
+                    <button onClick={() => setClienteParaOrcamento(cliente)} title="Criar orçamento" aria-label={`Criar orçamento para ${cliente.nome}`} style={{ background: 'transparent', border: 'none', color: '#f59e0b', cursor: 'pointer', marginRight: '12px' }}>
+                      <FileText size={18} />
+                    </button>
                     <button onClick={() => abrirHistorico(cliente)} title="Histórico de Serviços" style={{ background: 'transparent', border: 'none', color: 'var(--primary-color)', cursor: 'pointer', marginRight: '12px' }}>
                       <History size={18} />
                     </button>
@@ -166,6 +171,15 @@ const Clientes = () => {
           </table>
         </div>
       </div>
+
+      {clienteParaOrcamento ? (
+      <OrcamentoModal
+        key={clienteParaOrcamento.id}
+        isOpen
+        cliente={clienteParaOrcamento}
+        onClose={() => setClienteParaOrcamento(null)}
+      />
+      ) : null}
 
       <ClienteFormModal 
         isOpen={isModalOpen}

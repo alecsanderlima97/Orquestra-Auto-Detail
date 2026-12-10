@@ -1580,3 +1580,52 @@ body {
   .page-header > div { flex-wrap: wrap; min-width: 0; }
   .page-title { font-size: 28px; line-height: 1.15; }
 }
+
+/* ---- Orçamento ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+.orc-overlay { position: fixed; inset: 0; z-index: 2600; background: rgba(0,0,0,.75); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.orc-modal { width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; display: grid; gap: 14px; padding: 24px !important; }
+.orc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.orc-header h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.25rem; }
+.orc-header p { margin: 4px 0 0; opacity: .75; }
+.orc-field { display: grid; gap: 6px; min-width: 0; flex: 1; }
+.orc-field > span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #9aa38f; }
+.orc-field input, .orc-field select, .orc-field textarea, .orc-qty input, .orc-price input {
+  width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; font: inherit;
+  background: rgba(255,255,255,.05); color: inherit; border: 1px solid rgba(255,255,255,.15);
+}
+.orc-field select option { color: #111; }
+.orc-field-sm { flex: 0 0 120px; }
+.orc-add { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.orc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.orc-itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.orc-itens li { display: grid; grid-template-columns: 1fr 64px 110px 40px; gap: 8px; align-items: center; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+.orc-item-name { display: grid; min-width: 0; }
+.orc-item-name strong { overflow: hidden; text-overflow: ellipsis; }
+.orc-item-name span { font-size: 12px; opacity: .7; }
+.orc-empty { margin: 0; padding: 12px; border-radius: 10px; border: 1px dashed rgba(255,255,255,.15); opacity: .75; text-align: center; }
+.orc-total { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.08); }
+.orc-total span { font-size: 13px; opacity: .75; }
+.orc-total strong { font-size: 1.35rem; color: var(--primary-color); filter: brightness(1.5); }
+.orc-error { margin: 0; color: #fca5a5; font-weight: 600; }
+.orc-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.orc-btn-primary, .orc-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.orc-btn-primary { background: #25D366; color: #06210f; border: 0; }
+.orc-btn-secondary { background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.2); }
+.orc-btn-secondary:disabled { opacity: .5; cursor: not-allowed; }
+.orc-icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.orc-icon-btn.danger { color: #f87171; }
+.orc-btn-primary:focus-visible, .orc-btn-secondary:focus-visible, .orc-icon-btn:focus-visible, .orc-link-btn:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+.orc-history h3 { margin: 4px 0 8px; font-size: .95rem; }
+.orc-history ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.orc-history li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
+.orc-link-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+@media (max-width: 600px) {
+  .orc-overlay { align-items: flex-end; padding: 0; }
+  .orc-modal { max-height: 95vh; border-radius: 16px 16px 0 0 !important; padding: 18px !important; }
+  .orc-grid { grid-template-columns: 1fr; }
+  .orc-field-sm { flex: 1 1 100%; }
+  .orc-add .orc-btn-secondary { width: 100%; }
+  .orc-itens li { grid-template-columns: 1fr 56px 96px 40px; }
+  .orc-actions > * { flex: 1; }
+}
