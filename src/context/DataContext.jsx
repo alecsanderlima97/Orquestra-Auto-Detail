@@ -207,6 +207,7 @@ export const DataProvider = ({ children, currentUser }) => {
   ]));
 
   const [financeiro, setFinanceiro] = useState(() => getInitialData('financeiro', []));
+  const [orcamentos, setOrcamentos] = useState(() => getInitialData('orcamentos', []));
 
   const [privacidade, setPrivacidade] = useState(() => {
     const saved = localStorage.getItem(scopedKey('privacidade'));
@@ -245,6 +246,7 @@ export const DataProvider = ({ children, currentUser }) => {
   const visibleServicos = useMemo(() => activeOnly(servicos), [servicos]);
   const visibleEstoque = useMemo(() => activeOnly(estoque), [estoque]);
   const visibleFinanceiro = useMemo(() => activeOnly(financeiro), [financeiro]);
+  const visibleOrcamentos = useMemo(() => activeOnly(orcamentos), [orcamentos]);
 
   const registerAudit = (action, entity, entityId, label = '') => {
     const entry = {
@@ -339,6 +341,7 @@ export const DataProvider = ({ children, currentUser }) => {
     clientes,
     estoque,
     financeiro,
+    orcamentos,
     privacidade,
     servicos,
     theme,
@@ -375,6 +378,7 @@ export const DataProvider = ({ children, currentUser }) => {
           if (Array.isArray(cloud.agendamentos)) setAgendamentos(cloud.agendamentos);
           if (Array.isArray(cloud.estoque)) setEstoque(cloud.estoque);
           if (Array.isArray(cloud.financeiro)) setFinanceiro(cloud.financeiro);
+          if (Array.isArray(cloud.orcamentos)) setOrcamentos(cloud.orcamentos);
           if (typeof cloud.privacidade === 'boolean') setPrivacidade(cloud.privacidade);
           if (cloud.theme) setTheme(cloud.theme);
           if (cloud.userProfile) setUserProfile((prev) => ({ ...prev, ...cloud.userProfile }));
@@ -401,6 +405,7 @@ export const DataProvider = ({ children, currentUser }) => {
     localStorage.setItem(scopedKey('agendamentos'), JSON.stringify(agendamentos));
     localStorage.setItem(scopedKey('estoque'), JSON.stringify(estoque));
     localStorage.setItem(scopedKey('financeiro'), JSON.stringify(financeiro));
+    localStorage.setItem(scopedKey('orcamentos'), JSON.stringify(orcamentos));
     localStorage.setItem(scopedKey('privacidade'), JSON.stringify(privacidade));
     localStorage.setItem(scopedKey('user'), JSON.stringify(userProfile));
     localStorage.setItem(scopedKey('auditLogs'), JSON.stringify(auditLogs));
@@ -409,7 +414,7 @@ export const DataProvider = ({ children, currentUser }) => {
     localStorage.setItem(scopedKey('pendingSync'), '1');
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(saveToCloud, 700);
-  }, [servicos, clientes, agendamentos, estoque, financeiro, privacidade, userProfile, auditLogs, cloudDataRef]);
+  }, [servicos, clientes, agendamentos, estoque, financeiro, orcamentos, privacidade, userProfile, auditLogs, cloudDataRef]);
 
   // Envio automatico para a nuvem. Com o cache persistente do Firestore, um envio feito sem internet
   // fica na fila do navegador e sobe sozinho quando a conexao volta, mesmo depois de fechar a aba.
@@ -542,6 +547,20 @@ export const DataProvider = ({ children, currentUser }) => {
     }));
   };
 
+  // Orcamentos enviados aos clientes (numeracao sequencial por empresa).
+  const addOrcamento = (orcamento) => {
+    const id = Date.now();
+    const numero = orcamentos.reduce((max, o) => Math.max(max, Number(o?.numero) || 0), 0) + 1;
+    setOrcamentos(prev => [...prev, { ...orcamento, id, numero, criadoEm: new Date().toISOString() }]);
+    registerAudit('create', 'orcamento', id, orcamento?.clienteNome || 'Orcamento');
+    return { id, numero };
+  };
+
+  const updateOrcamento = (id, updatedData) => {
+    setOrcamentos(prev => prev.map(o => o.id === id ? { ...o, ...updatedData } : o));
+    registerAudit('update', 'orcamento', id, updatedData?.clienteNome || 'Orcamento');
+  };
+
   const addLancamento = (lancamento) => {
     const id = Date.now();
     setFinanceiro(prev => [...prev, { ...lancamento, id }]);
@@ -564,6 +583,7 @@ export const DataProvider = ({ children, currentUser }) => {
       agendamentos,
       estoque,
       financeiro,
+      orcamentos,
       auditLogs
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -593,6 +613,8 @@ export const DataProvider = ({ children, currentUser }) => {
       if (agendamentosBackup) setAgendamentos(agendamentosBackup);
       if (estoqueBackup) setEstoque(estoqueBackup);
       if (financeiroBackup) setFinanceiro(financeiroBackup);
+      const orcamentosBackup = getBackupValue(jsonData, 'orcamentos');
+      if (orcamentosBackup) setOrcamentos(orcamentosBackup);
       if (Array.isArray(jsonData.auditLogs)) setAuditLogs(jsonData.auditLogs);
       alert('Dados restaurados com sucesso!');
       window.location.reload();
@@ -608,6 +630,7 @@ export const DataProvider = ({ children, currentUser }) => {
       servicos: visibleServicos, addServico, updateServico, deleteServico,
       estoque: visibleEstoque, addProduto, updateProduto, deleteProduto, movimentarEstoque,
       financeiro: visibleFinanceiro, addLancamento, updateLancamento, deleteLancamento,
+      orcamentos: visibleOrcamentos, addOrcamento, updateOrcamento,
       privacidade, setPrivacidade,
       theme, setTheme,
       userProfile, setUserProfile,
