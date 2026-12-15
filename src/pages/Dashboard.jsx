@@ -1,3 +1,4 @@
+import InstallApp from '../components/InstallApp';
 import React from 'react';
 import { useData } from '../context/DataContext';
 import { 
@@ -93,6 +94,7 @@ const Dashboard = () => {
         <div>
           <h1 className="page-title">Bem-vindo(a) ao seu Painel!</h1>
           <p style={{ color: '#aaa', marginTop: '4px' }}>Aqui está o resumo da sua Estética Automotiva para hoje, {hoje}.</p>
+          <InstallApp />
         </div>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
           <button 

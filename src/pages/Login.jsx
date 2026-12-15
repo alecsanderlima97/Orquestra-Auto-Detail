@@ -1,3 +1,4 @@
+import InstallApp from '../components/InstallApp';
 import React, { useState } from 'react';
 import { CheckCircle, Eye, EyeOff, Lock, Ticket, User } from 'lucide-react';
 import { loginWithFirebase, loginWithGoogle, registerWithInvite } from '../services/commercialService';
@@ -182,6 +183,7 @@ const Login = ({ onLogin }) => {
             Entrar com Google
           </button>
         ) : null}
+        <InstallApp />
       </div>
     </div>
   );
