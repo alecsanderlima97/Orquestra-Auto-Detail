@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Clock, Calendar as CalendarIcon, User, Sun, Cloud, CloudRain, Snowflake, Settings, LogOut, RefreshCw, Save, Rocket } from 'lucide-react';
 import { useWeather } from '../context/WeatherContext';
 import { useData } from '../context/DataContext';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import MusicPlayer from './MusicPlayer';
 import { logoutCommercialUser } from '../services/commercialService';
 
@@ -11,7 +11,6 @@ const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { temp, condition } = useWeather();
   const { userProfile, exportData } = useData();
-  const navigate = useNavigate();
 
   useEffect(() => {
     const timer = setInterval(() => setDateTime(new Date()), 1000);
@@ -85,10 +84,6 @@ const Header = () => {
       }}>
         ESTÉTICA AUTOMOTIVA
       </div>
-
-      <button type="button" className="mobile-logout" onClick={handleLogout}>
-        <LogOut size={18} aria-hidden="true" /> Sair
-      </button>
 
       <div className="header-user-group" onClick={() => setMenuOpen(!menuOpen)}>
         <div className="header-user-text">

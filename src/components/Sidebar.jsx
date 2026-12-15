@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Clock, 
@@ -12,19 +12,26 @@ import {
   Settings, 
   Calculator as CalcIcon,
   ShieldCheck,
-  CalendarCheck
+  CalendarCheck,
+  LogOut
 } from 'lucide-react';
-import { useData } from '../context/DataContext';
+import { logoutCommercialUser } from '../services/commercialService';
 
 const Sidebar = ({ isOpen, onClose, onToggleCalculator }) => {
-  const { userProfile } = useData();
   const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
-  const location = useLocation();
 
   const handleNavLinkClick = () => {
     if (window.innerWidth <= 768) {
       onClose();
     }
+  };
+
+  const handleLogout = async () => {
+    if (!window.confirm('Tem certeza que deseja sair?')) return;
+
+    await logoutCommercialUser().catch(() => undefined);
+    localStorage.removeItem('currentUser');
+    window.location.reload();
   };
 
   return (
@@ -92,6 +99,11 @@ const Sidebar = ({ isOpen, onClose, onToggleCalculator }) => {
           </NavLink>
         ) : null}
 
+        <NavLink to="/configuracoes" className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")} onClick={handleNavLinkClick}>
+          <Settings size={20} />
+          <span>Configurações</span>
+        </NavLink>
+
       </nav>
       
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -104,10 +116,18 @@ const Sidebar = ({ isOpen, onClose, onToggleCalculator }) => {
           <span>Calculadora</span>
         </button>
 
-
         <div style={{ textAlign: 'center', fontSize: '12px', color: '#666', padding: '10px 0' }}>
           v1.2.0
         </div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="nav-item sidebar-logout"
+        >
+          <LogOut size={20} />
+          <span>Sair do Sistema</span>
+        </button>
       </div>
     </div>
   );

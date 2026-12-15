@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import InstallApp from '../components/InstallApp';
 import { useData } from '../context/DataContext';
 import { Copy, Download, Upload, Shield, Database, Palette, User as UserIcon, Camera, Save as SaveIcon, UserPlus } from 'lucide-react';
 import { ROLES, canManageUsers, createInternalInvite, getSubscriptionAccess, listTenantInvites, listTenantUsers } from '../services/commercialService';
@@ -60,7 +61,7 @@ const Settings = () => {
         try {
           const json = JSON.parse(event.target.result);
           importData(json);
-        } catch (err) {
+        } catch {
           alert('Arquivo inválido!');
         }
       };
@@ -95,6 +96,17 @@ const Settings = () => {
           <h1 className="page-title">Configurações do Sistema</h1>
           <p style={{ color: '#aaa', marginTop: '4px' }}>Gerencie seus dados e backups com segurança.</p>
         </div>
+      </div>
+
+      <div className="card" style={{ marginBottom: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
+          <Download size={24} color="var(--primary-color)" />
+          <h2 style={{ margin: 0, fontSize: '20px' }}>Aplicativo no celular</h2>
+        </div>
+        <p style={{ color: '#ccc', fontSize: '14px', margin: 0, lineHeight: '1.6' }}>
+          Instale um atalho do sistema na tela inicial do seu celular para abrir o Orquestra Auto Detail com facilidade.
+        </p>
+        <InstallApp />
       </div>
 
       <div className="dashboard-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
