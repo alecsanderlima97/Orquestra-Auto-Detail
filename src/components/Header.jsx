@@ -86,6 +86,10 @@ const Header = () => {
         ESTÉTICA AUTOMOTIVA
       </div>
 
+      <button type="button" className="mobile-logout" onClick={handleLogout}>
+        <LogOut size={18} aria-hidden="true" /> Sair
+      </button>
+
       <div className="header-user-group" onClick={() => setMenuOpen(!menuOpen)}>
         <div className="header-user-text">
           <div className="header-user-name" style={{ color: 'var(--text-light)', fontWeight: 'bold', fontSize: '14px' }}>{userProfile.nome}</div>

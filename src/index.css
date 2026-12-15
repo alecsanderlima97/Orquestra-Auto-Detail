@@ -1460,9 +1460,32 @@ body {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* Cabeçalho: título da marca não corta no celular */
+.mobile-logout { display: none; }
 @media (max-width: 768px) {
-  .header-brand-title { font-size: 13px !important; left: 50% !important; white-space: nowrap; letter-spacing: 0.5px !important; }
+  .main-header { justify-content: space-between; gap: 8px; }
+  .header-brand-title {
+    position: static !important;
+    transform: none !important;
+    font-size: 13px !important;
+    letter-spacing: 0.5px !important;
+    min-width: 0;
+    flex: 1;
+  }
+  .mobile-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 10px;
+    background: transparent;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mobile-logout:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 }
 
 /* ---- Agendamento online (painel) ---- */
