@@ -1,4 +1,3 @@
-import InstallApp from '../components/InstallApp';
 import React from 'react';
 import { useData } from '../context/DataContext';
 import { 
@@ -36,7 +35,7 @@ const Dashboard = () => {
   const aniversariantesHoje = clientes.filter(c => {
     if (!c.dataAniversario) return false;
     // dataAniversario: YYYY-MM-DD
-    const [y, m, d] = c.dataAniversario.split('-');
+    const [, m, d] = c.dataAniversario.split('-');
     return `${d}/${m}` === diaMesHoje;
   });
   
@@ -94,7 +93,6 @@ const Dashboard = () => {
         <div>
           <h1 className="page-title">Bem-vindo(a) ao seu Painel!</h1>
           <p style={{ color: '#aaa', marginTop: '4px' }}>Aqui está o resumo da sua Estética Automotiva para hoje, {hoje}.</p>
-          <InstallApp />
         </div>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
           <button 
