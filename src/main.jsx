@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
-const CACHE_VERSION = '2026-07-10-plans-ai-widget';
+const CACHE_VERSION = '2026-07-10-settings-install-button';
 
 async function clearLocalPwaCacheBeforeRender() {
   if (!('serviceWorker' in navigator)) return;
