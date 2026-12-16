@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.orquestracs.autodetail",
+      "sha256_cert_fingerprints": [
+        "B8:20:8B:6B:54:A0:8E:53:9B:EB:D6:8A:21:AE:37:32:B7:25:ED:37:6E:75:CE:20:6B:2A:19:34:D6:71:23:79"
+      ]
+    }
+  }
+]
