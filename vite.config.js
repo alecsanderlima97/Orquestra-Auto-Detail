@@ -12,10 +12,15 @@ export default defineConfig({
       manifest: {
         name: 'Orquestra Auto Detail',
         short_name: 'Auto Detail',
+        id: '/',
+        lang: 'pt-BR',
         description: 'Orquestra Auto Detail - sistema multiempresa para estetica automotiva',
+        start_url: '/',
+        scope: '/',
         theme_color: '#000000',
         background_color: '#000000',
         display: 'standalone',
+        prefer_related_applications: false,
         orientation: 'portrait',
         icons: [
           {
