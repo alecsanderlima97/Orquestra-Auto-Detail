@@ -79,6 +79,14 @@ export default function InstallApp() {
         style={{ color: 'white', fontSize: 14 }}>
         <Download size={17} aria-hidden="true" /> Instalar aplicativo
       </button>
+      <a
+        href="/Orquestra-Auto-Detail.apk"
+        download="Orquestra-Auto-Detail.apk"
+        className="orc-btn-secondary"
+        style={{ color: 'white', fontSize: 14, marginTop: 8, textDecoration: 'none' }}
+      >
+        <Download size={17} aria-hidden="true" /> Baixar app Android (APK)
+      </a>
       {showHelp && (
         <p role="status" style={{ marginTop: 8, fontSize: 14, lineHeight: 1.5, color: '#eee' }}>
           {state === 'ready' ? 'Instalação disponível. Toque novamente em “Instalar aplicativo”.' : instructions()}
